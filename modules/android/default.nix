@@ -22,15 +22,22 @@
           "34.0.0"
           "35.0.0"
         ];
-        includeEmulator = false;
-        includeSystemImages = false;
+        # Emulator + one arm64 system image (Apple Silicon host) matching
+        # platform 35. AVDs themselves are mutable state in ~/.android/avd;
+        # create one with:
+        #   avdmanager create avd -n <name> -d pixel_8 \
+        #     -k "system-images;android-35;google_apis;arm64-v8a"
+        includeEmulator = true;
+        includeSystemImages = true;
+        systemImageTypes = [ "google_apis" ];
+        abiVersions = [ "arm64-v8a" ];
         includeNDK = false;
       };
       sdkRoot = "${androidComposition.androidsdk}/libexec/android-sdk";
     in
     {
       options.android = {
-        enable = lib.mkEnableOption "Enable Android development (JDK + SDK)";
+        enable = lib.mkEnableOption "Enable Android development (JDK + SDK + emulator)";
       };
 
       config = lib.mkMerge [
@@ -48,6 +55,13 @@
             ANDROID_HOME = sdkRoot;
             ANDROID_SDK_ROOT = sdkRoot;
           };
+
+          # emulator, plus the SDK's wrapped avdmanager/sdkmanager, and adb
+          home.sessionPath = [
+            "${sdkRoot}/emulator"
+            "${androidComposition.androidsdk}/bin"
+            "${sdkRoot}/platform-tools"
+          ];
         })
       ];
     };
