@@ -4,6 +4,7 @@ let
   sharedHomeModules = with config.flake.modules.homeManager; [
     base
     agent-skills
+    android
     claude-code
     email
     bash
@@ -64,6 +65,7 @@ in
       imports = with config.flake.modules.darwin; [
         base
         macos-defaults
+        android
       ];
 
       networking.hostName = "KK9V4TQ0J0";
